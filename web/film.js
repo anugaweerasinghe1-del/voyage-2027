@@ -130,15 +130,21 @@
    c.globalAlpha=1-settle
    leg(true);leg(false)
    if(photographed){
-    const factor=portrait.naturalWidth/1024
+    // Clip in figure coordinates. A 2x srcset reports half the bitmap width.
+    function drawPose(top,width,height,rows){
+     c.save()
+     c.beginPath();c.rect(-.55,top,width,height);c.clip()
+     c.drawImage(portrait,-.55,top,width,height*1536/rows)
+     c.restore()
+    }
     if(settle<1){
      c.save();c.translate(0,hipY);c.rotate(.095+.026*Math.cos(phaseR))
-     c.drawImage(portrait,0,0,portrait.naturalWidth,546*factor,-.55,-.581,1.086,.588)
+     drawPose(-.581,1.086,.588,546)
      c.restore()
     }
     if(settle>0){
      c.globalAlpha=settle
-     c.drawImage(portrait,0,0,portrait.naturalWidth,943*factor,-.55,-1.003,1.092,1.006)
+     drawPose(-1.003,1.092,1.006,943)
     }
     c.globalAlpha=1;c.globalCompositeOperation='source-atop'
     const rim=c.createLinearGradient(-.16,0,.24,0)
