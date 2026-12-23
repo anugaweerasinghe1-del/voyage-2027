@@ -71,3 +71,6 @@ The form collects a fresh acknowledgement for each entry. Changing the guideline
 
 ## Access and recovery
 The primary owner enters at /admin/chatgpt. Editors and co-owners use /admin. Only the primary account may issue or revoke co-owner invitations or change backup settings. Choose the role before issuing an invitation. Resetting revokes the password and sessions. Trash hides entries and attachments from reviewers, withdraws excerpts, and retains the original for restoration. Drive backup continues independently, including trashed records. Restore does not republish. Avoid sharing the Drive folder or Apps Script. Keep hosting and repository administration separate from editorial privileges.
+
+## Git deployment
+Production builds use main and the root vercel.json. Run python3 vercel_public.py from a clean checkout to check the guest build. Only dist/vercel should ever be served. The private Sites worker, storage and Drive job are separate and require separate releases. Deploy compatible backend changes before any frontend that depends on them. Preserve the production hostname and /admin and /admin/chatgpt rewrites.
