@@ -74,3 +74,5 @@ The primary owner enters at /admin/chatgpt. Editors and co-owners use /admin. On
 
 ## Git deployment
 Production builds use main and the root vercel.json. Run python3 vercel_public.py from a clean checkout to check the guest build. Only dist/vercel should ever be served. The private Sites worker, storage and Drive job are separate and require separate releases. Deploy compatible backend changes before any frontend that depends on them. Preserve the production hostname and /admin and /admin/chatgpt rewrites.
+
+After a main push, match the production deployment commit to GitHub, then verify /submissions.html, /admin and /admin/chatgpt before announcing the release.
