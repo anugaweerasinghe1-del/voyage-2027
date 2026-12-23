@@ -1,0 +1,109 @@
+// VOYAGE 2027 • Private Google Apps Script. Keep this project owner-only.
+// Set the VOYAGE_KEY script property in Project Settings, then run install once.
+const SITE='https://voyage2027.messi-5170.chatgpt.site/api/backup/'
+const OWNER_HASH='7bf586d68219b7f67b8c67447e1d77231424d09a8b7d129e48f79b5465578227'
+const settings=PropertiesService.getScriptProperties()
+function install(){
+ if(!settings.getProperty('VOYAGE_KEY'))throw Error('Set VOYAGE_KEY first.')
+ archiveRoot(true)
+ voyage_('queue')
+ uninstall()
+ ScriptApp.newTrigger('archiveVoyage').timeBased().everyMinutes(5).create()
+ archiveVoyage()
+}
+function voyage_(path,data){
+ if(!path)throw Error('Select install from the function menu and click Run.')
+ const folderId=settings.getProperty('ARCHIVE_FOLDER')
+ if(!folderId)throw Error('Run install to create the private folder.')
+ const key=(settings.getProperty('VOYAGE_KEY')||'').trim()
+ if(!/^[a-f0-9-]{72}$/.test(key))throw Error('Invalid VOYAGE_KEY format. Copy the complete private key from the owner panel into Script Properties.')
+ const options={headers:{'X-Voyage-Archive':key,'X-Voyage-Folder':folderId},followRedirects:false,muteHttpExceptions:true}
+ if(data)Object.assign(options,{method:'post',contentType:'application/json',payload:JSON.stringify(data)})
+ const response=UrlFetchApp.fetch(SITE+path,options)
+ if(response.getResponseCode()!==200)throw Error('Archive request failed ('+response.getResponseCode()+'). Check the key in the owner panel.')
+ return path.startsWith('file/')?response.getBlob():JSON.parse(response.getContentText())
+}
+function privateFolder(folder){
+ if(folder.getSharingAccess()!==DriveApp.Access.PRIVATE||folder.getEditors().length||folder.getViewers().length)
+  throw Error('Keep the archive folder private. Add reviewers through the VOYAGE inbox.')
+ return folder
+}
+function archiveRoot(create=false){
+ const email=Session.getEffectiveUser().getEmail().trim().toLowerCase()
+ const digest=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,email,Utilities.Charset.UTF_8)
+  .map(b=>(b&255).toString(16).padStart(2,'0')).join('')
+ if(digest!==OWNER_HASH)throw Error('Run this script as the VOYAGE inbox owner.')
+ let id=settings.getProperty('ARCHIVE_FOLDER')
+ if(!id&&create){
+  id=DriveApp.createFolder('VOYAGE 2027 — Private submissions').getId()
+  settings.setProperty('ARCHIVE_FOLDER',id)
+ }
+ if(!id)throw Error('Run install first.')
+ const folder=privateFolder(DriveApp.getFolderById(id))
+ if(folder.getOwner()?.getEmail().toLowerCase()!==email||folder.isTrashed())throw Error('Archive ownership or availability changed.')
+ return folder
+}
+function uninstall(){
+ ScriptApp.getProjectTriggers().filter(t=>t.getHandlerFunction()==='archiveVoyage').forEach(t=>ScriptApp.deleteTrigger(t))
+}
+function upload(entry,folder,name){
+ const files=folder.getFilesByName(name)
+ while(files.hasNext()){
+  const file=files.next()
+  if(file.getSize()===entry.size)return file
+ }
+ // Resumable uploads keep individual requests below Apps Script payload limits.
+ const auth={Authorization:'Bearer '+ScriptApp.getOAuthToken()}
+ const open=UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size',{
+  method:'post',headers:Object.assign({'X-Upload-Content-Length':String(entry.size),'X-Upload-Content-Type':'application/octet-stream'},auth),
+  contentType:'application/json',payload:JSON.stringify({name,parents:[folder.getId()]}),followRedirects:false,muteHttpExceptions:true
+ })
+ const headers=open.getHeaders(),session=headers.Location||headers.location
+ if(open.getResponseCode()!==200||!/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/.test(session||''))throw Error('Cannot open Drive upload. Check Drive authorization and storage.')
+ let start=0
+ while(start<entry.size){
+  const block=voyage_('file/'+entry.id+'?start='+start).getBytes()
+  const next=start+block.length
+  if(!block.length||next>entry.size)throw Error('Incorrect attachment length.')
+  const result=UrlFetchApp.fetch(session,{method:'put',headers:Object.assign({'Content-Range':'bytes '+start+'-'+(next-1)+'/'+entry.size},auth),
+   contentType:'application/octet-stream',payload:block,followRedirects:false,muteHttpExceptions:true})
+  const code=result.getResponseCode()
+  if(next===entry.size&&(code===200||code===201))return DriveApp.getFileById(JSON.parse(result.getContentText()).id)
+  const saved=result.getHeaders()
+  if(code!==308||(saved.Range||saved.range)!=='bytes=0-'+(next-1))throw Error('Incomplete Drive upload. The next run will retry.')
+  start=next
+ }
+ throw Error('No Drive confirmation.')
+}
+function copyEntry(root,entry){
+ const title=entry.submitted.slice(0,10)+' · '+entry.answers.department+' · '+entry.id
+ const folders=root.getFoldersByName(title)
+ const folder=privateFolder(folders.hasNext()?folders.next():root.createFolder(title))
+ const info='Submission.txt'
+ const text=['VOYAGE 2027',entry.submitted,entry.id,entry.name,'',...Object.keys(entry.answers).map(key=>(entry.labels[key]||key)+'\n'+entry.answers[key])].join('\n\n')
+ if(!folder.getFilesByName(info).hasNext())folder.createFile(info,text,MimeType.PLAIN_TEXT)
+ const file=upload(entry,folder,'Original - '+entry.name)
+ if(file.getSize()!==entry.size||!folder.getFilesByName(info).hasNext())throw Error('Backup verification failed.')
+ voyage_('confirm/'+entry.id,{bytes:file.getSize(),folder:folder.getId()})
+}
+function archiveVoyage(){
+ const lock=LockService.getScriptLock()
+ if(!lock.tryLock(500))return
+ try{
+  const root=archiveRoot(),stop=Date.now()+180000
+  let failures=0
+  for(let i=0;i<5&&Date.now()<stop;i++){
+   const cursor=settings.getProperty('cursor')||''
+   let batch
+   try{batch=voyage_('queue?cursor='+encodeURIComponent(cursor))}
+   catch(e){settings.deleteProperty('cursor');throw e}
+   for(const item of batch.entries){
+    if(Date.now()>=stop)break
+    try{copyEntry(root,item)}catch(e){failures++;console.warn('Pending entry '+item.id.slice(0,10))}
+   }
+   settings.setProperty('cursor',batch.cursor||'')
+   if(!batch.cursor)break
+  }
+  if(failures)throw Error('Some copies are pending. Check Drive capacity and Apps Script quotas. The next cycle retries pending copies.')
+ }finally{lock.releaseLock()}
+}

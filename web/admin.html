@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Editorial desk · VOYAGE 2027</title>
+<link rel="stylesheet" href="/admin.css"><script defer src="/admin.js"></script></head>
+<body>
+<header>
+ <a class="mark" href="/" aria-label="VOYAGE home"></a>
+ <nav><button data-modal="team" hidden>Team</button><button data-modal="drive" hidden>Google Drive</button><a href="/">Magazine</a><a class="exit" href="/signout-with-chatgpt?return_to=%2F">Sign out</a></nav>
+</header>
+<section id="login">
+ <p class="over">VOYAGE 　/　 Springfield College</p>
+ <h1>Editorial desk</h1>
+ <p id="loginState" role="status">Private submissions · Owner and invited reviewers only</p>
+ <form id="editorLogin">
+ <label>Editor email<input type="email" id="editorEmail" autocomplete="username" required></label>
+ <label><span id="passLabel">Password</span><input id="pass" type="password" autocomplete="current-password" minlength="15" maxlength="128" required></label>
+ <label hidden id="inviteLabel">One-time invitation code<input type="password" id="editorCode" autocomplete="off"></label>
+ <label hidden id="repeatLabel">Confirm password<input type="password" id="repeat" autocomplete="new-password"></label>
+ <button class="primary">Open editorial inbox →</button><button type="button" id="mode">Activate an invitation</button></form>
+ <button hidden id="signin">Owner · Sign in with ChatGPT ↗</button>
+ <a hidden id="switch">Switch account</a>
+</section>
+<main>
+ <div class="mast">
+  <p class="over">Springfield College &nbsp; / &nbsp; 2027</p>
+  <h1>Editorial desk</h1>
+  <p id="identity">Checking private access…</p>
+ </div>
+ <div class="controls">
+  <div id="tabs" role="group" aria-label="Filter review status"></div>
+  <button id="refresh" aria-label="Refresh submissions" title="Refresh submissions"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+ </div>
+ <div class="tools">
+  <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Find a title or contributor" aria-label="Search submissions"></label>
+  <select id="department" aria-label="Filter by section"><option value="">All sections</option></select>
+  <select id="order" aria-label="Sort submissions"><option>Newest first</option><option>Oldest first</option><option>Title A–Z</option></select>
+ </div>
+ <p id="message" role="status"></p>
+ <section id="entries" aria-label="Submissions"></section>
+</main>
+<dialog id="review" aria-labelledby="title"><div class="top"><span class="over" id="section"></span><button data-close>Close</button></div>
+ <div class="reviewBody" tabindex="0" role="region" aria-label="Entry details"><h2 id="title"></h2><p id="credit"></p>
+ <div class="file"><a id="download" class="primary">Download file</a><span id="size"></span></div>
+ <div class="decision"><label for="status">Review status</label><select id="status"></select><button hidden id="trash">Delete</button><button id="save">Save</button></div>
+ <p role="status"></p><details id="excerpt" hidden></details><dl></dl></div>
+</dialog>
+<dialog id="team" aria-labelledby="teamTitle"><div class="top"><span class="over">Owner settings</span><button data-close>Close</button></div>
+ <h2 id="teamTitle">Review team</h2>
+ <p>Add a verified email, then issue a one-time invitation. Send the code privately to that address. Editors have seven days to set a password. Access then continues until removal. Reissuing resets their password and sessions. They can read all entries, download student work and change review status. Co-owners can delete, restore, feature excerpts and manage reviewers. Only the primary owner controls backups and co-owner invitations.</p>
+ <form><label for="email">Editor email</label><div class="line"><input id="email" type="email" required maxlength="254" placeholder="name@school.edu" autocomplete="off"><button id="add" class="primary">Add reviewer</button></div></form>
+ <p role="status"></p><div id="members"></div><label id="issue" hidden>Copy once · valid for 7 days<input readonly id="issued" autocomplete="off"></label>
+ <p>Send approved reviewers the inbox link yourself. Removing access stops future requests but cannot recall downloaded files.</p>
+ <button id="share">Copy inbox link</button>
+</dialog>
+<dialog id="drive" aria-labelledby="driveTitle"><div class="top"><span class="over">Owner settings</span><button data-close>Close</button></div>
+ <h2 id="driveTitle">Google Drive</h2>
+ <p id="driveState"></p><p id="pending"></p>
+ <a class="primary" target="_blank" rel="noopener noreferrer" id="folder" hidden>Open private archive</a>
+ <p>The website saves originals first. After setup, your private Google script checks every five minutes and copies pending answers and files, including existing submissions. Keep the script and archive private.</p>
+ <details id="setup"><summary>Set up automatic backups</summary>
+  <ol>
+   <li>Open a <a target="_blank" rel="noopener noreferrer" href="https://script.google.com/home/projects/create">new Google Apps Script</a> using the same Google email as the inbox owner. Keep it standalone and unshared.</li>
+   <li><button id="script">Copy backup script</button> Replace the contents of Code.gs with it and save. <a href="/admin.backup.txt" target="_blank" rel="noopener">View script</a></li>
+   <li>Generate a key below. In Apps Script, open Project Settings, add a script property named <code>VOYAGE_KEY</code>, paste the key as its value and save. This secret reads pending submissions. Never share it.</li>
+   <li>In the script editor, run <strong>install</strong> once and approve Google’s permissions. This creates a new private folder in your My Drive. Keep the script and folder unshared. No web deployment is needed. Close this panel, refresh the inbox and reopen Google Drive to see the first check.</li>
+  </ol>
+  <button id="enable">Generate private key</button>
+  <div id="secretBox" hidden><label for="secret">Shown once</label><input type="password" readonly id="secret" autocomplete="off"><button id="copyKey">Copy key</button></div>
+ </details>
+ <button id="disconnect" hidden>Revoke backup access</button>
+ <p role="status"></p>
+</dialog>
+</body></html>

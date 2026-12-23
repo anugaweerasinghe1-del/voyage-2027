@@ -1,0 +1,70 @@
+/* A single mountain plate remains registered behind Contents and all six chapters. */
+#horizon{position:sticky;top:0;height:100lvh;margin-bottom:-100lvh;pointer-events:none;background:linear-gradient(#060a10a6,#05132440 45%,#050b16d9),var(--alpine) 44% 50%/cover;opacity:.66;isolation:isolate}
+#horizon:before{content:"";position:absolute;inset:0;opacity:var(--twilight,0);background:linear-gradient(#05132dba,transparent 85%),var(--summit-photo) 62% center/cover;mask-image:linear-gradient(black,transparent 70%)}
+.film #about,.film #explore,.film #stage{background:transparent}
+.film #about .screen{background:transparent}
+.film #about .screen div.projected{mix-blend-mode:normal;opacity:.28}
+.film #about:after{background:linear-gradient(transparent 46%,#040c1799 82%,#040c1755)}
+.film #release{background:#040c1755}
+.film #stage .plates{mask-image:linear-gradient(transparent,#0009 19%,#000c 55%,#0009 78%,transparent);opacity:.76}
+.film #stage .plates:after{z-index:3;background:linear-gradient(90deg,#020812ba,transparent 80%),linear-gradient(#040c1755,transparent 35%,#040b17aa)}
+.film #stage .artwork canvas{position:absolute;inset:0;width:100%;height:100%;display:none;transform:scale(.94)}
+.climbing #explore{height:610svh}
+.climbing #stage{position:sticky;top:0;height:100svh;min-height:0;grid-template-rows:56svh 56px;row-gap:3svh}
+.climbing #stage .plates img:is(.below,.above,.show),.climbing #stage .plates img{transform:none;animation:none;transition:none;opacity:0;filter:none;object-position:center}
+.climbing #stage .plates img:is(.below,.above){opacity:1;filter:brightness(.7) saturate(.75);z-index:1}
+.climbing #stage .plates img.above{z-index:2}
+.climbing #stage .plates img:nth-child(3){object-position:68% center}
+.climbing #stage .artwork svg,.climbing #stage .artwork svg path,.climbing #stage.event .archive button{animation:none;transition:none;transform-origin:center}
+.climbing #stage .artwork svg{transform:scale(.94)}
+.climbing #stage.mixing .artwork{display:block}
+.climbing #stage.mixing .artwork canvas{display:block}
+.climbing #stage.mixing .artwork svg{visibility:hidden}
+.film #stage blockquote{font-size:clamp(15px,1.4vw,22px);font-family:Georgia,serif;color:#f0f6ff;line-height:1.35;margin:1em 0;max-width:36em;overflow-wrap:anywhere;text-wrap:pretty}
+.film .summit:before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(#060e1bc4,transparent 32%)}
+@media(min-resolution:1.6dppx) and (max-width:700px){
+ :root{--alpine:url(inversion.webp);--lake:url(lake.webp);--light:url(light.webp);--summit-photo:url(milky-way.webp)}
+}
+@media(max-width:820px),(orientation:portrait){
+ .climbing #explore{height:525svh}
+ .climbing #stage{grid-template-rows:min(38svh,84vw) 50px auto;align-content:start;padding: max(76px,10svh) 5vw 12px;row-gap:2.4svh}
+ .climbing #stage .artwork,.climbing #stage .archive{width:min(38svh,84vw)}
+ .climbing #stage .question{align-self:start}
+ .climbing #stage .question h2{font-size:clamp(23px,min(8vw,4.4svh),48px);margin:.48em 0 .7em}
+ .climbing #stage .question small{font-size:clamp(11px,3.2vw,14px)}
+ .climbing #stage.quoted{grid-template-rows:min(29svh,78vw) 46px auto;row-gap:1.5svh}
+ .climbing #stage.quoted .artwork{width:min(29svh,78vw)}
+ .climbing #stage.quoted .question h2{font-size:clamp(21px,min(7vw,3.5svh),44px);margin:.36em 0}
+ .climbing #stage.quoted blockquote{margin:10px auto}
+ .film #stage .plates:after{background:linear-gradient(#040c1755,transparent 16%,#020912bb 70%)}
+}
+@media(prefers-reduced-motion:reduce){
+ #horizon{display:none}
+ .film #stage,.film #about{background:linear-gradient(#02081890,#020818e6),var(--alpine) center/cover}
+ .film #stage *,.film #about *{animation:none!important;transition:none!important}
+}
+/* Keep the topic link still as the covers cycle between short and long captions. */
+.film #about #editionInfo{min-block-size:2lh}
+@media(max-width:700px){.film #about #editionInfo{min-block-size:3lh}}
+@media(max-width:355px){.film #about #editionInfo{min-block-size:4lh}}
+.film #about #openPrompt{min-width:142px;touch-action:manipulation}
+@media(min-width:701px){.film #about #editionInfo{max-width:62ch}}
+/* Geometry must be valid before any deferred script, fonts or images arrive. */
+.hero{--reveal:0;--word:1;--rise:10vh;--lift:0px;--sky:0%;--shade:0%;--walk:0px;--zoom:1;--x:0px;--y:0px}
+@media(min-width:921px) and (orientation:landscape) and (min-height:561px) and (prefers-reduced-motion:no-preference){
+ .hero #intro{visibility:var(--story-visible,hidden)}
+ .hero #intro{visibility:var(--story-visible,hidden)}
+ .hero #intro h2{font-size:min(7.2vw,10svh)}
+ .hero #intro p{font-size:clamp(16px,min(1.55vw,3svh),26px)}
+}
+.film #stage .artwork{overflow:visible;min-width:0;min-height:0;align-self:center;justify-self:center}
+.film #stage .artwork svg{overflow:visible;display:block;width:100%;height:100%;max-width:none;max-height:none;transform:scale(.875);transform-origin:50% 50%;transform-box:view-box}
+.film #stage .artwork canvas{transform:scale(.94)}
+.film #stage .plates img:nth-child(2){object-position:50% 50%}
+.film #stage .plates{opacity:.62}
+.film #stage .plates:after{background:linear-gradient(90deg,#040c18aa,transparent 85%)}
+#horizon:after{content:'';position:absolute;inset:0;background:var(--sky-grade)}
+.film #stage .artwork svg path{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
+.film #stage .artwork svg path{transform-box:view-box!important;transform-origin:0 0!important}
+.film footer{margin-top:0;isolation:isolate;background:#040911;overflow:hidden}
+.film .summit{overflow:clip}

@@ -1,0 +1,91 @@
+.drift{position:absolute;width:148%;left:-24%;height:38%;top:39%;opacity:.91;pointer-events:none}
+.panorama .drift{top:43%;opacity:.4}
+.film .summit .stars .boreal{inset:-9% -16% auto auto;width:113%;height:71%;opacity:.25;mix-blend-mode:screen}
+.film .summit .stars .b1{inset:-8% -22% auto auto;opacity:.14;transform:scaleX(-1)}
+.hero h1>span{display:block;margin:0 -.1em;padding-inline:.1em;background:linear-gradient(106deg,transparent 42%,#a7efffa8 49%,#b7ffff55 52%,transparent 60%) 116% 0/290% 100%,linear-gradient(175deg,#004aad 12%,#003878 54%,#041e40 91%);background-clip:text;-webkit-background-clip:text}
+.ridge-lines{position:absolute;inset:0;margin:auto;width:29%;height:90%;fill:none;stroke:#94ded9;stroke-width:1;opacity:.48;mask-image:linear-gradient(90deg,transparent,#000 32%,#000 68%,transparent);pointer-events:none}
+@media(max-width:1020px){.ridge-lines{display:none}}
+@media(orientation:portrait){.drift{top:38%;height:26%}.film .summit .stars .boreal{width:190%;right:-39%;height:56%}}
+@media(prefers-reduced-motion:no-preference){
+ .hero:not(.still):not(.offscreen) .air.in-shot .drift,.submit:not(.still)[data-step="0"] .panorama.in-shot .drift{animation:scree 23s ease-in-out infinite alternate}
+ @keyframes scree{from{transform:translate3d(-11%,8%,0) scaleY(.82)}to{transform:translate3d(12%,-9%,0) scaleY(1.15)}}
+ .hero:not(.still) .walker{animation-name:arrival;animation-duration:1.7s;animation-timing-function:cubic-bezier(.18,.75,.16,1)}
+ @keyframes arrival{from{scale:1.055}to{scale:1}}
+ #release.in-shot .ridge-lines path{animation:pen 1.85s cubic-bezier(.17,.79,.18,1) backwards;stroke-dasharray:1}
+ @keyframes pen{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+ .film:not(:has(.hero.still)) .stars.in-shot .boreal{animation:shimmer 12s ease-in-out alternate infinite}
+ .film:not(:has(.hero.still)) .stars.in-shot .b1{animation-name:secondSky;animation-duration:17s}
+ @keyframes shimmer{from{transform:translate3d(7%,-2%,0) skewX(-9deg);opacity:.12}to{transform:translate3d(-7%,4%,0) skewX(7deg);opacity:.27}}
+ @keyframes secondSky{from{transform:scaleX(-1) translateX(-5%) skewX(-12deg)}to{transform:scaleX(-1) translateX(11%) skewX(14deg) scaleY(1.23)}}
+ .meteor{position:absolute;left:83%;top:13%;width:clamp(70px,11vw,220px);height:1px;background:linear-gradient(90deg,#fff,#a5eaff80 14%,transparent);rotate:-28deg;opacity:0}
+ .film:not(:has(.hero.still)) .stars.in-shot .meteor{animation:streak 9s linear 1s infinite}
+ .film:not(:has(.hero.still)) .stars.in-shot .meteor:last-child{left:54%;top:5%;animation-delay:5s;animation-duration:14s}
+ @keyframes streak{0%{opacity:0;transform:translateX(0) scaleX(.24)}1.4%{opacity:.94}7%,100%{opacity:0;transform:translateX(-29vw) scaleX(1.4)}}
+ .film #deck button[tabindex="0"]{transform:translate3d(0,0,0) rotateX(var(--coverTilt,0deg)) rotateY(var(--coverTurn,0deg))}
+ .film #deck.dragging button[tabindex="0"]{transform:none}
+ .film #deck button[tabindex="0"] img{animation:print .77s cubic-bezier(.18,.86,.22,1) both}
+ @keyframes print{from{transform:perspective(750px) rotateY(18deg) scale(1.19);filter:brightness(.5)}72%{filter:brightness(1.09)}to{transform:none;filter:none}}
+ .film #stage.event .archive button{animation:layOut .86s cubic-bezier(.16,.81,.25,1) backwards}
+ .film #stage.event .archive button+button{animation-delay:.09s}
+ @keyframes layOut{from{translate:12% 12%;scale:.83;rotate:14deg;clip-path:inset(50% 0)}to{clip-path:inset(-14%)}}
+ .film #stage .artwork svg path:nth-child(6n){animation:etch 1.14s ease-out both;stroke-dasharray:4000}
+ @keyframes etch{from{stroke-dashoffset:4000}to{stroke-dashoffset:0}}
+ .submit:not(.still)[data-step="0"] .fan img{animation:turnout 1.22s cubic-bezier(.17,.79,.19,1) var(--delay) backwards}
+ @keyframes turnout{0%{opacity:0;transform:perspective(760px) rotateY(-80deg) translateY(24%) scale(.68)}42%{opacity:1}100%{transform:perspective(760px) translate(var(--offset),var(--drop)) rotate(var(--angle))}}
+ .submit #entry input,.submit #entry textarea,.submit #entry select{transition:border-color .24s,background-color .24s,box-shadow .24s}
+ .submit #entry :is(input:not([type=checkbox],[type=radio]),textarea,select):focus{box-shadow:inset 3px 0 #ffdda5;background-color:#132234cc}
+ .submit #entry input[type=checkbox]:checked{animation:confirm .28s ease-out}
+ @keyframes confirm{50%{scale:1.22}}
+ .film .pill,.submit .official,.film #shuffle{transition:transform .38s cubic-bezier(.15,.88,.26,1),box-shadow .42s,background-color .38s}
+ .film .pill:hover,.submit .official:hover,.film #shuffle:hover{transform:translateY(-3px);box-shadow:0 8px 28px #06142459}
+}
+@media(orientation:portrait) and (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){.hero:not(.still) .walker{animation:climb linear both;animation-timeline:--summit;animation-range:exit 0% exit 100%}}
+}
+@media(forced-colors:active){.hero h1>span{background:none;color:CanvasText;-webkit-text-fill-color:currentColor}}
+
+/* Atmospheric colour lives on the landscape only. Type stays clear of the grade. */
+.sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(175deg,var(--zenith,transparent),var(--horizon,transparent) 55%,var(--valley,transparent));transition:background-color 3s}
+.hero .legend{position:relative}
+.hero .legend.soaring,.hero .legend.soaring>span{animation:none}
+.hero .legend.soaring i{display:block;transform-origin:50% 85%}
+.kite{position:absolute;left:0;top:50%;width:clamp(43px,6.8vw,128px);height:auto;overflow:visible;pointer-events:none;opacity:0;filter:drop-shadow(0 1px 1px #ffeac359)}
+.kite .wing{transform-origin:61px 49px}
+@media(prefers-reduced-motion:reduce){.kite{display:none}.hero .legend i{opacity:1!important;transform:none!important}}
+
+:root{--sky-grade:linear-gradient(175deg,var(--zenith,transparent),var(--horizon,transparent) 55%,var(--valley,transparent))}
+.sky::before{content:'';position:absolute;inset:0;background:var(--summit-photo) center 10%/cover;mask-image:linear-gradient(black,transparent 57%);opacity:var(--starlight,0)}
+:root[data-light=night] .mist:before{opacity:calc(.26 * var(--word,1))}
+:root[data-light=night] .sunrise{visibility:hidden}
+:root[data-light=night] .hero h1>span{background-image:linear-gradient(180deg,#7bc2ff,#185eb0)}
+:root[data-light=dusk] .sky{filter:saturate(1.2) brightness(.88)}
+:root[data-light=dawn] .sky{filter:sepia(.16) saturate(1.18)}
+.film .lastLight,.submit .panorama,.film #about .screen{background-blend-mode:normal}
+.submit .panorama:before,.film .lastLight:before{content:'';position:absolute;inset:0;background:var(--sky-grade);pointer-events:none}
+.submit header{background:linear-gradient(#040911cc,transparent);border:none}
+.submit:not([data-step="0"]) header{background:#060b12}
+@property --zenith{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --horizon{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --valley{syntax:"<color>";inherits:true;initial-value:transparent}
+@property --starlight{syntax:"<number>";inherits:true;initial-value:0}
+:root.lit{transition:--zenith 58s linear,--valley 58s linear,--horizon 58s linear,--starlight 58s linear}
+.sky{transition:filter 60s}.hero .sunrise{transition:opacity 60s}
+:root[data-light=night] .hero .sunrise{visibility:visible;opacity:0}
+@media(prefers-reduced-motion:reduce){:root.lit,.sky,.hero .sunrise,.mist:before{transition:none}}
+.submit[data-step="0"] .panorama{
+ background:linear-gradient(180deg,#020e22a8,transparent 27%,#03112357 46%,#030c1dd9 79%,#040913),var(--lake) center 42%/cover;
+ filter:saturate(1.34) contrast(1.04)
+}
+.submit[data-step="0"] .panorama:after{
+ content:"";position:absolute;inset:-12%;mix-blend-mode:screen;
+ background:radial-gradient(ellipse 26% 22% at 76% 34%,#ffb352a8,transparent),radial-gradient(ellipse 33% 44% at 14% 45%,#0078aa80,transparent),conic-gradient(from 154deg at 81% 6%,transparent 0deg,#ffe6ae30 10deg,transparent 17deg,#ffd39733 28deg,transparent 40deg)
+}
+.submit[data-step="0"] .rain{opacity:.94;mask-image:linear-gradient(90deg,black,#0006 48%,black)}
+.submit[data-step="0"] #portal h1{text-shadow:0 6px 36px #020c1b94}
+.submit[data-step="0"] #demoLink{box-shadow:0 8px 40px #ffce8030;transition:transform .3s,box-shadow .3s}
+.submit[data-step="0"] #demoLink:hover{transform:translateY(-3px);box-shadow:0 10px 44px #ffca735c}
+@media(prefers-reduced-motion:no-preference){
+ .submit[data-step="0"]:not(.still) .panorama:after{animation:breakInClouds 19s ease-in-out infinite alternate}
+ @keyframes breakInClouds{from{transform:translate3d(4%,2%,0);opacity:.56}to{transform:translate3d(-5%,-1%,0);opacity:1}}
+}
+:root[data-light=night] .submit[data-step="0"] .panorama:after{filter:hue-rotate(170deg) brightness(.55)}
