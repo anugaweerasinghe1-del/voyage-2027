@@ -53,9 +53,13 @@
  function landscape(host){
   const ridge=host.querySelector('.trail'),person=host.querySelector('.traveller')
   const rock=ridge.getContext('2d'),pen=person.getContext('2d')
-  const portrait=$('.walker')
+  // Keep canvas coordinates independent of picture source density and viewport changes.
+  const portrait=new Image()
+  portrait.decoding='async'
+  portrait.fetchPriority='low'
   let w,h,size,dpr,prev=-1,topY,slope,finish,hill
   portrait.addEventListener('load',()=>{prev=-1;last=-1;request()})
+  portrait.src='explorer.webp'
   function resize(){
    if(!rock||!pen)return
    if(w===host.clientWidth&&h===host.clientHeight)return
