@@ -7,19 +7,19 @@
 <body>
 <header>
  <a class="mark" href="/" aria-label="VOYAGE home"></a>
- <nav><button data-modal="team" hidden>Team</button><button data-modal="drive" hidden>Google Drive</button><a href="/">Magazine</a><a class="exit" href="/signout-with-chatgpt?return_to=%2F">Sign out</a></nav>
+ <nav><button data-modal="team" hidden>Team</button><button data-modal="drive" hidden>Google Drive</button><a href="/">Magazine</a><a class="exit" href="/admin">Sign out</a></nav>
 </header>
 <section id="login">
  <p class="over">VOYAGE 　/　 Springfield College</p>
  <h1>Editorial desk</h1>
  <p id="loginState" role="status">Private submissions · Owner and invited reviewers only</p>
  <form id="editorLogin">
- <label>Editor email<input type="email" id="editorEmail" autocomplete="username" required></label>
+ <label>Editorial email<input type="email" id="editorEmail" autocomplete="username" required></label>
  <label><span id="passLabel">Password</span><input id="pass" type="password" autocomplete="current-password" minlength="15" maxlength="128" required></label>
  <label hidden id="inviteLabel">One-time invitation code<input type="password" id="editorCode" autocomplete="off"></label>
  <label hidden id="repeatLabel">Confirm password<input type="password" id="repeat" autocomplete="new-password"></label>
  <button class="primary">Open editorial inbox →</button><button type="button" id="mode">Activate an invitation</button></form>
- <button hidden id="signin">Owner · Sign in with ChatGPT ↗</button>
+ <button hidden id="signin">Owner sign in</button>
  <a hidden id="switch">Switch account</a>
 </section>
 <main>
@@ -73,3 +73,4 @@
  <p role="status"></p>
 </dialog>
 </body></html>
+

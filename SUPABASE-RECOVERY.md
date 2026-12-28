@@ -1,0 +1,20 @@
+# VOYAGE recovery — staging, not production
+
+The school magazine's original Sites project and the main branch remain unchanged. This branch changes the existing Vercel static build's API origins only and retains the cinematic homepage, editor controls and form. It uses an isolated VOYAGE 2027 Supabase project (Mumbai), not the TradeHQ database. No existing data or reviewer credentials were migrated (owner reports no real submissions).
+
+## Security boundaries
+- Supabase Auth validates passwords and user identity on the server. The browser receives only a random 15-minute desk token; membership is checked against current server-controlled roster and an Auth user ID on each request. Primary owner is an explicit single UUID binding; no implicit owner based on an unverified email.
+- Existing team controls issue one-time codes manually. Invite activation is disabled at staging. Codes are consumed via compare-and-set before account creation or password reset; on provisioning failure a primary owner can reissue. Removal/reset invalidates membership/session checks immediately.
+- RLS-enabled tables and private bucket deny direct client access. Server-only service credentials are provided by the platform; no secret key in GitHub or frontend. The Edge Function handles its own authorization because it also serves guest uploads and backup requests.
+- Anonymous upload is gated off; validated metadata, one-path upload capability, immutable object and exact stored size confirmation before accepting a receipt. 50 MB ceiling replaces 100 MB due to free-tier limits. 800 MB conservative reservation budget. Pending reservations count at 50 MB maximum until confirmed; staff must review/clean genuinely expired pending reservations and orphaned objects (never delete while signed capability can still be used). Add scheduled cleanup and stronger global abuse throttling before a public launch.
+- Existing Drive backup protocol retained, but owner must configure the private script against the new origin and regenerate a backup key. No settings, previous review status, backup key or reviewer passwords were recovered.
+
+## Approval and cutover checklist
+1. Obtain guardian/school administrator approval for account ownership, privacy/retention policy, operator permissions, and handling student work. Confirm dedicated project and storage quotas. No real student data before approval.
+2. In the dedicated project Auth settings disable public signups, configure a school-approved primary account with verified email and a strong unique password (at least 15 characters), and bind only that verified account's UUID to `public.voyage_owner`. Do not expose credentials, admin role keys or real student records to chat. Do not enable email invitations until approved.
+3. Test the staging Edge Function and Vercel build in a controlled environment using synthetic records and test Auth accounts only. Verify invitation/reset, removal, owner and co-owner privileges, downloader, backup, review CAS, excerpts, storage range responses, file upload/retry (including 50 MB), mobile forms, and error paths. Do not claim these end-to-end flows are verified merely because mocked tests passed.
+4. After approved production cutover, update production branch via reviewed PR. Existing `/admin/chatgpt` path now opens the same email/password login; no Sites dependency. Verify all routes and CSP on real Vercel production. Only then set intake_enabled/invitations_enabled true with authorised approval. No new invites or submissions until that point.
+5. Retain original Sites infrastructure and source. Rollback can restore old frontend, but the old backend was unavailable. Keep new backend isolated.
+
+## Testing
+`node tests/supabase-staging.mjs` checks mocked role enforcement, login, revocation, gate and CORS. The SQL migration has RLS on all four app tables, grants only the service role, restrictive storage policy and transactional reserve/finalize checks. Staging defaults both switches to false. Live end-to-end auth, upload, and browser tests require approved synthetic identities and an actual staging origin.

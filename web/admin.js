@@ -10,7 +10,7 @@ const bytes=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB'
 let epoch=0,activity=Date.now()
 let secondary=false
 let items=[],filter='',owner=false,chosen=null,settings={},ready=false
-const deskHost='https://voyage2027.messi-5170.chatgpt.site'
+const deskHost='https://mpnfqgauafztjcsjwbwk.supabase.co/functions/v1/voyage'
 const remote=location.origin==='https://voyage2027.vercel.app'
 let session='',timeout
 function deskFetch(path,options={}){
@@ -31,23 +31,12 @@ function lock(message){
  }
 }
 async function connectDesk(){
- const primary=location.pathname.toLowerCase()==='/admin/chatgpt'
- $('#signin').hidden=$('#switch').hidden=!primary
- $('#editorLogin').hidden=primary
- const result=location.hash.slice(1)
+ $('#signin').hidden=$('#switch').hidden=true
+ $('#editorLogin').hidden=false
  history.replaceState({},'',location.pathname)
- const verifier=sessionStorage.getItem('desk-start')
- sessionStorage.removeItem('desk-start')
- $('.exit').href=deskHost+'/signout-with-chatgpt?return_to=%2Fdesk-exit'
+ $('.exit').href='/admin'
  $('.exit').onclick=()=>lock()
- $('#switch').href=$('.exit').href
  $('a[href="/admin.backup.txt"]').hidden=true
- $('#signin').onclick=async()=>{
-  const nonce=(crypto.randomUUID()+crypto.randomUUID()).replaceAll('-','')
-  sessionStorage.setItem('desk-start',nonce)
-  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))
-  location.assign(deskHost+'/desk-connect/'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join(''))
- }
  $('#download').onclick=async e=>{
   e.preventDefault()
   const item=chosen
@@ -95,20 +84,7 @@ async function connectDesk(){
   }catch{lock(activate?'Check the invitation or sign in if already activated.':'Check your email and password. Ask the owner for a reset if needed.')}
   finally{button.disabled=false}
  }
- if(result==='denied')return lock('This account does not have editorial access.')
- if(!result)return
- if(!verifier||!/^grant=[a-f0-9]{64}$/.test(result))return lock()
- $('#loginState').textContent='Checking your editorial access…'
- $('#signin').disabled=true
- try{
-  const grant=await api('exchange',{code:result.slice(6),verifier})
-  session=grant.token
-  timeout=setTimeout(()=>lock('Session expired. Sign in again.'),900000)
-  await load()
-  if(!ready)throw Error()
-  document.body.classList.remove('locked')
- }catch{lock('Could not verify access. Please sign in again.')}
- finally{$('#signin').disabled=false}
+
 }
 
 async function excerptPanel(e){
@@ -379,3 +355,4 @@ $('input[type=search]').oninput=show
 $('#department').onchange=$('#order').onchange=show
 $('#refresh').onclick=load
 if(remote)connectDesk();else load()
+
