@@ -372,11 +372,12 @@ function control(q,id){
  if(q.type==='radio'&&q.options.length>2)return '<label>'+title+'<select '+attrs+'><option value="" disabled selected>Choose an option</option>'+q.options.map(o=>'<option>'+esc(o)+'</option>').join('')+'</select></label>'
  if(q.type==='radio')return '<fieldset><legend>'+title+'</legend>'+q.options.map(o=>'<label class="choice"><input type="radio" '+attrs+' value="'+esc(o)+'">'+esc(o)+'</label>').join('')+'</fieldset>';
  if(q.type==='checkbox')return '<label class="choice"><input type="checkbox" value="Yes" '+attrs+'>'+title+' <strong>Yes</strong></label>';
- if(q.type==='file')return '<label class="upload">'+title+'<em>One file · 100 MB maximum. '+(id.startsWith('s4')?'JPG or PNG.':id.startsWith('s2')?'Document, PDF or image.':'')+'</em><input type="file" '+attrs+'></label><button type="button" id="remove">Remove file</button><p id="fileInfo" role="status"></p>';
+ if(q.type==='file')return '<label class="upload">'+title+'<em>One file · 50 MB maximum. '+(id.startsWith('s4')?'JPG or PNG.':id.startsWith('s2')?'Document, PDF or image.':'')+'</em><input type="file" '+attrs+'></label><button type="button" id="remove">Remove file</button><p id="fileInfo" role="status"></p>';
  return '<label>'+title+(q.type==='textarea'?'<textarea rows="3" '+attrs+'></textarea>':'<input '+attrs+'>')+'</label>';
 }
 function intake(){
  const entryId=crypto.randomUUID()
+ const uploadSecret=(crypto.randomUUID()+crypto.randomUUID()).replaceAll('-','')
  document.title='Submissions · VOYAGE';
  const titles=['Share your work.','About you','Choose a section','','Final Confirmation','Review your entry'];
  page.innerHTML='<div class="desk"><form id="entry" autocomplete="off" novalidate><div class="meter"></div><small id="progress"></small><h1 tabindex="-1"></h1><p class="notice">Your answers and file will be saved privately for the magazine owner when you submit.</p><div class="steps">'+titles.map(()=>'<section hidden></section>').join('')+'</div><p role="alert" id="error"></p><div class="row"><button type="button" id="back">← Back</button><button id="advance">Continue →</button></div><div class="extras"><button id="rules" type="button">Read guidelines</button><button type="button" id="resetDemo">Start over</button></div></form></div>';
@@ -426,7 +427,7 @@ function intake(){
   if(x.matches('select')&&x.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)x.animate([{transform:'translateY(3px)'},{transform:'none'}],{duration:240})
   if(x.type==='file'){
    const f=x.files[0];x.setCustomValidity('');
-   if(f&&f.size>100000000)x.setCustomValidity('Choose a file of 100 MB or less.');
+   if(f&&f.size>50000000)x.setCustomValidity('Choose a file of 50 MB or less.');
    else if(f&&!f.size)x.setCustomValidity('This file is empty.');
    else if(f&&branch===4&&!/\.(jpe?g|png)$/i.test(f.name))x.setCustomValidity('Choose a JPG or PNG image.');
    else if(f&&branch===2&&!(/\.(png|jpe?g|webp|gif|heic|bmp|tiff?)$/i.test(f.name)||/\.(pdf|docx?|odt|rtf|txt)$/i.test(f.name)))x.setCustomValidity('Choose a document, PDF or image.');
@@ -455,16 +456,22 @@ function intake(){
   const answers=Object.fromEntries([...new FormData(form)].filter(([,v])=>typeof v==='string'))
   try{
    answers.guidelines='2027-v1'
-   const json=new TextEncoder().encode(JSON.stringify({answers,name:file.name}))
-   const size=new DataView(new ArrayBuffer(4));size.setUint32(0,json.length)
    error.textContent='Saving your work…'
-   const headers={'X-Voyage':'1','X-Entry':entryId}
-   const grant=await fetch('/api/upload-ticket',{method:'POST',headers})
-   const {ticket,error:reason}=await grant.json()
-   if(!grant.ok||!ticket)throw new Error(reason||'Could not start upload.')
-   headers['X-Upload-Ticket']=ticket
-   const res=await fetch('/api/entries',{method:'POST',headers,body:new Blob([size.buffer,json,file])})
-   const result=await res.json()
+   const api='https://mpnfqgauafztjcsjwbwk.supabase.co/functions/v1/voyage'
+   const headers={'X-Voyage':'1','Content-Type':'application/json'}
+   const grant=await fetch(api+'/api/upload-ticket',{method:'POST',headers,credentials:'omit',
+    body:JSON.stringify({entryId,secret:uploadSecret,answers,name:file.name,size:file.size})})
+   let result=await grant.json()
+   if(!grant.ok)throw new Error(result.error||'Could not start upload.')
+   let res=grant
+   if(!result.receipt){
+    const target=new URL(result.uploadUrl)
+    if(target.origin!=='https://mpnfqgauafztjcsjwbwk.supabase.co'||!target.pathname.startsWith('/storage/v1/object/upload/sign/voyage-private/'))throw Error('Invalid upload destination.')
+    const uploaded=await fetch(target,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:file,credentials:'omit'})
+    if(!uploaded.ok)throw Error('Attachment upload not confirmed.')
+    res=await fetch(api+'/api/entries',{method:'POST',headers,credentials:'omit',body:JSON.stringify({entryId,secret:uploadSecret})})
+    result=await res.json()
+   }
    if(!res.ok||!result.receipt)throw new Error(result.error||'Save not confirmed.')
    form.innerHTML='<h1>Work received.</h1><p>Keep this receipt for your records.</p><code></code><p></p><button type="button">Back to submissions</button>'
    form.querySelector('code').textContent=result.receipt
@@ -549,3 +556,4 @@ fetch('/api/me').then(r=>r.ok?r.json():null).then(info=>{
  if(info?.reviewer||info?.owner)$('#inbox').hidden=false
 }).catch(()=>{})
 previewMode(false);tick();if(deadline)setInterval(tick,1000)
+
