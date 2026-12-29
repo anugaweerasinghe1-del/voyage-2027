@@ -706,7 +706,9 @@ async function remoteDesk(req,url){
 }
 async function upload(req,url){
  if(req.method!=='POST'||req.headers.get('Origin')!==magazine||req.headers.get('X-Voyage')!=='1')return reply({},403)
- if(!(await flags()).intake_enabled)return reply({error:'Submissions are temporarily paused.'},503)
+ const intake=(await flags()).intake_enabled
+ const qa=req.headers.get('X-Voyage-QA')==='1'
+ if(!intake&&!qa)return reply({error:'Submissions are temporarily paused.'},503)
  if(limited(req))return reply({},429)
  const reader=req.body?.getReader();if(!reader)bad()
  const chunks=[];let total=0
@@ -715,6 +717,10 @@ async function upload(req,url){
  const {entryId,secret}=body
  if(!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(entryId||'')||!receiptRE.test(secret||''))bad()
  const id=await hash('guest:'+entryId),digest=await hash(secret)
+ if(!intake){
+  const permitted=await json(await db('rpc/voyage_qa_allowed','',{method:'POST',body:JSON.stringify({p_id:id,p_digest:digest})}))
+  if(!permitted)return reply({error:'Submissions are temporarily paused.'},503)
+ }
  if(url.pathname==='/api/entries'){
   const ok=await json(await db('rpc/voyage_finalize','',{method:'POST',body:JSON.stringify({p_id:id,p_digest:digest})}))
   return ok?reply({receipt:id},201):reply({error:'Upload not confirmed.'},409)
@@ -722,6 +728,7 @@ async function upload(req,url){
  const {answers,name,size}=body
  if(!Number.isInteger(size)||size<1||size>50000000||typeof name!=='string'||!name||name.length>255||name!==name.trim()||name.endsWith('.')||/[\x00-\x1f/\\:\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/u.test(name)||/\.(exe|com|cmd|bat|dll|msi|lnk|scr|ps1|vbs|js|mjs|jar|hta|html?|svgz?|sh|reg|url|docm|xlsm|pptm)(?:\.|$)/i.test(name))bad()
  const clean=validate(answers)
+ if(!intake&&(name!=='VOYAGE-SYNTHETIC-QA-TEST.txt'||size>1024||clean.fullName!=='SYNTHETIC QA TEST — NOT A STUDENT'||clean.email!=='voyage-synthetic@example.com'))bad()
  if(clean.department==='Artwork'&&!/\.(png|jpg|jpeg)$/i.test(name))bad()
  if(clean.department==='Around the World'&&!/\.(docx?|odt|pdf|rtf|txt|png|jpe?g|webp|gif|heic|bmp|tiff?)$/i.test(name))bad()
  const ok=await json(await db('rpc/voyage_reserve','',{method:'POST',body:JSON.stringify({p_id:id,p_data:{guest:true,answers:clean,name},p_size:size,p_digest:digest})}))
