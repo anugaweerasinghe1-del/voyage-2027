@@ -624,7 +624,7 @@ const bucket={
   const expected=opts.onlyIf
   let response
   if(expected?.etagMatches){
-   response=await db('voyage_state','key=eq.'+eq(key)+'&etag=eq.'+expected.etag,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:record.value,etag:record.etag})})
+   response=await db('voyage_state','key=eq.'+eq(key)+'&etag=eq.'+expected.etagMatches,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({value:record.value,etag:record.etag})})
   } else {
    response=await db('voyage_state',expected?'':'on_conflict=key',{method:'POST',headers:{Prefer:(expected?'resolution=ignore-duplicates':'resolution=merge-duplicates')+',return=representation'},body:JSON.stringify(record)})
   }
